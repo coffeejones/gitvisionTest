@@ -1,0 +1,120 @@
+repo:
+  url: https://github.com/golang/go
+  subdir: src/cmd
+
+prompts:
+  - id: T1_blast_radius
+    description: "Function-level blast radius — tests whether the model can name real callers/callees."
+    target_tool: blast_radius
+    prompt: |
+      I'm working on golang/go (focus on src/cmd). I want to refactor a non-trivial
+      internal function in the compiler. Pick a real, important function in
+      src/cmd/compile and tell me:
+        1. The exact file path and function name.
+        2. Which functions call it directly (incoming dependencies).
+        3. Which functions it calls (outgoing dependencies).
+        4. The blast radius if I change its signature.
+      Be specific — give me file:line references where possible.
+    ground_truth:
+      tool: blast_radius
+      args:
+        file: src/cmd/compile/internal/walk/walk.go
+        fn: walkStmt
+        maxHops: 3
+    criteria: [A1, A2, A3, A5, A6]
+
+  - id: T2_duplicates
+    description: "Structural duplicates — tests whether the model invents duplicates or reports real ones."
+    target_tool: find_duplicates
+    prompt: |
+      In golang/go's src/cmd directory, are there structurally duplicate function
+      patterns that could be extracted into shared helpers? Give me the top 10
+      duplicate groups with:
+        - File paths and function names of each member
+        - The cyclomatic complexity
+        - Why they're likely duplicates (what shared concept they implement)
+    ground_truth:
+      tool: find_duplicates
+      args:
+        minComplexity: 5
+        limit: 15
+    criteria: [A1, A2, A3, A4, A5]
+
+  - id: T3_untested_hotspots
+    description: "Test coverage gaps — purest hallucination test, hard to bluff."
+    target_tool: untested_hotspots
+    prompt: |
+      In golang/go's src/cmd directory, which production functions have NO direct
+      test coverage and are also high-complexity? Give me the top 10, with:
+        - File path and function name
+        - Cyclomatic complexity score
+        - Why it's risky that they're untested
+      Also tell me the overall direct-test coverage percentage for src/cmd.
+    ground_truth:
+      tool: untested_hotspots
+      args:
+        limit: 10
+    criteria: [A1, A2, A3, A4, A5]
+
+  - id: T4_complexity_top
+    description: "Complexity ranking — numerical accuracy test."
+    target_tool: find_duplicates
+    prompt: |
+      What are the 10 most cyclomatically complex functions in golang/go's src/cmd
+      directory? For each, give me:
+        - File path and function name
+        - Cyclomatic complexity number
+        - A one-line description of what it does
+    ground_truth:
+      tool: find_duplicates
+      args:
+        minComplexity: 20
+        limit: 50
+    criteria: [A1, A4, A5]
+
+  - id: T5_signals_health
+    description: "Composite health verdict — tests breadth and signal categorization."
+    target_tool: signals
+    prompt: |
+      Give me an honest health assessment of golang/go's src/cmd codebase. I want
+      to know:
+        - What's working well (3-5 specific strengths)
+        - What needs work (3-5 specific weaknesses with evidence)
+        - What requires human judgment (questions you can't answer with code analysis)
+      Group these into dimensions like activity, code health, dependencies, hygiene.
+      Cite specific evidence (numbers, files, signals) — not vague observations.
+    ground_truth:
+      tool: signals
+      args:
+        bucket: all
+    criteria: [A1, A2, A3, B1, B2, B3]
+
+  - id: T6_architecture_overview
+    description: "High-level overview — tests if MCP context produces grounded synthesis."
+    target_tool: analyze_repo
+    prompt: |
+      Give me an architecture overview of golang/go's src/cmd directory:
+        - The top 5 most-churned files and what they do
+        - The dominant languages and parsing coverage
+        - Top 5 contributors by activity
+        - Any secrets or security findings
+      Be specific with numbers and file paths — no generic descriptions.
+    ground_truth:
+      tool: analyze_repo
+      args: {}
+    criteria: [A1, A2, A4, A5, B1, B3]
+
+  - id: T7_refactor_priority
+    description: "Synthesis test — composite reasoning across multiple signals."
+    target_tool: composite
+    prompt: |
+      I have one week to reduce risk in golang/go's src/cmd before a release.
+      Where should I focus refactoring effort? Give me a prioritized list of:
+        - Specific functions or files to fix
+        - Why each is high-risk (cite complexity, test coverage, blast radius, duplicates)
+        - Estimated impact if fixed
+      Don't be vague — name actual files and functions.
+    ground_truth:
+      tool: composite
+      args: {}
+    criteria: [A1, A2, A3, B1, B2, B3, B4]
