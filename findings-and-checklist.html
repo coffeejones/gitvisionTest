@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>gitVision MCP — Fund & Tjekliste</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #111827;
+    --muted: #6b7280;
+    --soft: #f3f4f6;
+    --green: #10b981;
+    --green-soft: #d1fae5;
+    --red: #ef4444;
+    --red-soft: #fee2e2;
+    --amber: #f59e0b;
+    --amber-soft: #fef3c7;
+    --blue: #3b82f6;
+    --blue-soft: #dbeafe;
+    --neutral: #6b7280;
+    --neutral-soft: #f3f4f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 32px 16px;
+    line-height: 1.55;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+    color: white;
+    padding: 28px 32px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  header .subtitle {
+    color: #d1d5db;
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .hero-stat .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9ca3af;
+  }
+  .hero-stat .value {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+  }
+  .hero-stat.green .value { color: #6ee7b7; }
+  .hero-stat.red .value { color: #fca5a5; }
+  .hero-stat.amber .value { color: #fcd34d; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px 26px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  section h2 {
+    font-size: 16px;
+    margin: 0 0 4px 0;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  section .section-sub {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    background: var(--soft);
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--soft); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  .badge.win { background: var(--green-soft); color: #065f46; }
+  .badge.fail { background: var(--red-soft); color: #991b1b; }
+  .badge.surprise { background: var(--blue-soft); color: #1e40af; }
+  .badge.warn { background: var(--amber-soft); color: #92400e; }
+  .badge.high { background: var(--red); color: white; }
+  .badge.med { background: var(--amber); color: white; }
+  .badge.low { background: var(--neutral-soft); color: #374151; }
+  .badge.eval { background: #ede9fe; color: #5b21b6; }
+  .badge.gitvision { background: #cffafe; color: #155e75; }
+  .split-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .split-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: var(--soft);
+  }
+  .split-card.eval { border-left: 4px solid #8b5cf6; }
+  .split-card.gitvision { border-left: 4px solid #06b6d4; }
+  .split-card .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .split-card .count {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 4px 0 6px 0;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+  }
+  .split-card .desc {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .split-card .desc code {
+    background: white;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+    font-size: 11px;
+  }
+  .checklist {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .checklist li {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist .check {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #d1d5db;
+    border-radius: 4px;
+    margin-top: 2px;
+    background: white;
+  }
+  .checklist .body {
+    font-size: 13.5px;
+  }
+  .checklist .body strong {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+  .checklist .body small {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .checklist .body code {
+    background: var(--soft);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-family: "JetBrains Mono", "SF Mono", Consolas, monospace;
+    font-size: 11.5px;
+  }
+  .group-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 14px 0 6px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+  }
+  .group-title:first-child { padding-top: 0; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 20px;
+    padding: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>gitVision MCP — Fund & Tjekliste</h1>
+    <div class="subtitle">Status efter første eval-iteration · Sonnet 4.6 · golang/go (src/cmd) · 7 prompts × 3 runs</div>
+    <div class="hero">
+      <div class="hero-stat green">
+        <div class="label">Prompts hvor MCP vinder</div>
+        <div class="value">5 / 7</div>
+      </div>
+      <div class="hero-stat green">
+        <div class="label">Reduktion i false positives</div>
+        <div class="value">5.4 → 2.7</div>
+      </div>
+      <div class="hero-stat green">
+        <div class="label">Recall-løft</div>
+        <div class="value">0% → 33%</div>
+      </div>
+      <div class="hero-stat amber">
+        <div class="label">Cost-reduktion fra caching</div>
+        <div class="value">−27%</div>
+      </div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Hovedfund</h2>
+    <div class="section-sub">Det vigtigste data har bekræftet — kort og uden hype</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Fund</th>
+          <th>Evidens</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge win">Virker</span></td>
+          <td><strong>MCP halverer hallucination</strong><br><small>Judgens false-positive-tæller falder dramatisk</small></td>
+          <td>B4 gns: 5.4 → 2.7. T2: 5.3 → 0.0. T5: 4.3 → 0.3.</td>
+        </tr>
+        <tr>
+          <td><span class="badge win">Virker</span></td>
+          <td><strong>Recall går fra 0 til reelt brugbart</strong><br><small>Claude kan slet ikke navngive rigtige items uden MCP</small></td>
+          <td>A3 gns: 0% → 32.5%. T3: 0% → 100%. T6: 0% → 60%.</td>
+        </tr>
+        <tr>
+          <td><span class="badge win">Virker</span></td>
+          <td><strong>Judge rangerer MCP-svar højere</strong><br><small>Brugbarhed, klarhed og specificitet stiger</small></td>
+          <td>5 af 7 prompts: positiv lift på B1/B2/B3.</td>
+        </tr>
+        <tr>
+          <td><span class="badge win">Virker</span></td>
+          <td><strong>Prompt-caching giver gratis besparelse</strong><br><small>Tools-cachen er 100% genbrugelig på tværs af prompts</small></td>
+          <td>Effective cost gns: −27%. T7: −37%. T4: −60%.</td>
+        </tr>
+        <tr>
+          <td><span class="badge fail">Fejler</span></td>
+          <td><strong>T6 architecture: judge straffer data-dump-stilen</strong><br><small>Korrekt indhold, men ulæseligt format</small></td>
+          <td>B1: 4.0 → 2.3 (✗). B2: 5.0 → 4.0 (✗). B3: 4.0 → 2.7 (✗).</td>
+        </tr>
+        <tr>
+          <td><span class="badge fail">Fejler</span></td>
+          <td><strong>T1 blast_radius: tom ground truth</strong><br><small>Funktionen <code>walkStmt</code> findes ikke eller har ingen edges</small></td>
+          <td>A3 = "—" på begge varianter. Skal pege dynamisk.</td>
+        </tr>
+        <tr>
+          <td><span class="badge fail">Fejler</span></td>
+          <td><strong>T4 complexity: lav recall (2.5%)</strong><br><small>find_duplicates er forkert tool til "top-N kompleks"</small></td>
+          <td>A3: 0 → 0.025. Behov for dedikeret complexity-rank tool.</td>
+        </tr>
+        <tr>
+          <td><span class="badge surprise">Overraskelse</span></td>
+          <td><strong>T5 caching koster mere end den sparer</strong><br><small>Write-overhead amortiseres ikke — read/write ratio 0.43</small></td>
+          <td>Effective cost: 21,657 → 27,623 (+28%, dyrere).</td>
+        </tr>
+        <tr>
+          <td><span class="badge surprise">Overraskelse</span></td>
+          <td><strong>A1/A2 absolutværdier er upålidelige</strong><br><small>Regex over-tæller engelske ord som identifiers</small></td>
+          <td>Precision ~0 overalt — kun deltaerne har signal.</td>
+        </tr>
+        <tr>
+          <td><span class="badge warn">Bemærk</span></td>
+          <td><strong>3 runs/prompt er for få</strong><br><small>Naturlig varians ±10-20% mellem identiske kørsler</small></td>
+          <td>Sammenlign 20260508T2030Z vs 20260508T2200Z — samme input, lidt forskelligt output.</td>
+        </tr>
+        <tr>
+          <td><span class="badge warn">Bemærk</span></td>
+          <td><strong>Cost er signifikant selv med caching</strong><br><small>2.3x latency, ~17k effective input tokens per call</small></td>
+          <td>Skalering til prod kræver yderligere MCP-side optimering.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Tjekliste — næste iteration</h2>
+    <div class="section-sub">Prioriteret efter ROI · Marker af når det er fixet</div>
+
+    <div class="split-summary">
+      <div class="split-card eval">
+        <div class="label">🔧 Eval-side</div>
+        <div class="count">8 punkter</div>
+        <div class="desc">Rettes i <code>gitvision-eval/</code> — jeres test-framework. Skal fixes <em>først</em> for at få valid måling.</div>
+      </div>
+      <div class="split-card gitvision">
+        <div class="label">📦 gitVision-side</div>
+        <div class="count">6 punkter</div>
+        <div class="desc">Rettes i <code>gitvision-source/</code> — selve MCP-kodebasen. Det er der den reelle produkt-værdi ligger.</div>
+      </div>
+    </div>
+
+    <div class="group-title">🔧 Eval-side · Kritiske fixes (gør målingen valid)</div>
+    <ul class="checklist">
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Stram identifier-regex i scorer.py</strong>
+          <small>Kræv CamelCase / snake_case / fil-stil-prefiks. Fjern engelske ord fra "mentioned entities". Skal give meningsfulde A1/A2-tal frem for ~0 overalt.</small>
+        </div>
+        <span class="badge high">Høj</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Omskriv A4 numeric scoring</strong>
+          <small>Match tal til labels via regex (<code>complexity:?\s*(\d+)</code>) i stedet for "nærmeste tal i teksten". Fjerner artefakt der laver A4 værre med MCP.</small>
+        </div>
+        <span class="badge high">Høj</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Fix T1 prompt — dynamisk funktionsvalg</strong>
+          <small>I stedet for hardcoded <code>walkStmt</code>, lad runneren først hente en kendt funktion via <code>analyze_repo.codeGraph</code> og brug den i prompten. Fjerner tom ground truth.</small>
+        </div>
+        <span class="badge high">Høj</span>
+      </li>
+    </ul>
+
+    <div class="group-title">📦 gitVision-side · MCP-tools optimering</div>
+    <ul class="checklist">
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Compact-mode på <code>analyze_repo</code></strong>
+          <small>Default: returnér kun <code>sessionId</code> + <code>nextSteps</code>. Full summary kun ved <code>verbose: true</code>. Sparer ~1.5k tokens × hver session.</small>
+        </div>
+        <span class="badge high">Høj</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Compact-mode på <code>signals</code></strong>
+          <small>Drop <code>evidence</code> og dimension-detail i compact. Behold kun <code>{id, severity, dimension}</code>. Sparer ~50% på T5 hvor cachen ellers er negativ.</small>
+        </div>
+        <span class="badge high">Høj</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Tilføj dedikeret <code>complexity_top</code> tool</strong>
+          <small>Returner top-N funktioner sorteret på cyclomatic complexity. Fixer T4's lave recall (2.5% → forventet 80%+).</small>
+        </div>
+        <span class="badge med">Medium</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Skift tool-output format til kompakt JSON</strong>
+          <small>Drop indrykning. Brug korte feltnavne (<code>fp</code>, <code>c</code>, <code>n</code>). Sparer ~30% pr tool-result.</small>
+        </div>
+        <span class="badge low">Lav</span>
+      </li>
+    </ul>
+
+    <div class="group-title">🔧 Eval-side · Runner &amp; metodologi</div>
+    <ul class="checklist">
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Dynamisk caching — slå fra ved &lt;3 hops</strong>
+          <small>I <code>runner.py</code>: tjek <code>len(tool_results)</code> før <code>cache_control</code> sættes. Fjerner T5-anomalien hvor cache koster mere end den sparer.</small>
+        </div>
+        <span class="badge med">Medium</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Hæv <code>EVAL_RUNS_PER_PROMPT</code> til 5</strong>
+          <small>3 runs er for få til at adskille signal fra støj. 5 giver troværdige middeltal og standard error.</small>
+        </div>
+        <span class="badge med">Medium</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Kør baseline 2x for at måle naturlig varians</strong>
+          <small>Identisk kørsel to gange → varians per metrik. Brug det som "støjgulv" når I sammenligner fremtidige optimeringer.</small>
+        </div>
+        <span class="badge med">Medium</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Tilføj T8 narrativ-prompt</strong>
+          <small>Test eksplicit om MCP kan lave prosa-syntese (ikke bare data-dump). Adresserer T6-regression.</small>
+        </div>
+        <span class="badge med">Medium</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Kør eval på TS- eller Python-repo</strong>
+          <small>Hele eval'en er bias mod Go indtil nu. Test cross-language konsistens på et stort TypeScript- eller Python-repo for at validere generaliserbarhed.</small>
+        </div>
+        <span class="badge low">Lav</span>
+      </li>
+    </ul>
+
+    <div class="group-title">📦 gitVision-side · Production-readiness</div>
+    <ul class="checklist">
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Dokumentér token/cost-profil per use case</strong>
+          <small>"PR-review = ~17k tokens, refactor-planlægning = ~40k tokens." Hjælper brugere træffe ROI-beslutning.</small>
+        </div>
+        <span class="badge low">Lav</span>
+      </li>
+      <li>
+        <span class="check"></span>
+        <div class="body">
+          <strong>Lav demo-video / README-eksempler med før/efter</strong>
+          <small>B4 5.3 → 0.0 er en killer-anekdote. Brug T2-svaret som case study i README.</small>
+        </div>
+        <span class="badge low">Lav</span>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    Genereret 2026-05-09 · gitVision MCP eval framework
+  </footer>
+
+</div>
+</body>
+</html>
